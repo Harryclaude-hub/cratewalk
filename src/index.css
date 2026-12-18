@@ -1,0 +1,618 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* Nur echte Zeiger koennen schweben. Auf dem Telefon gibt es kein
+   Schweben, dort muessen Aktionen angetippt werden. */
+@custom-variant zeiger (@media (hover: hover) and (pointer: fine));
+
+/* Semantische Farben liegen als CSS-Variablen vor, damit hell und dunkel
+   dieselben Utility-Namen benutzen. Nur hier wird Farbe definiert. */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-feld: var(--feld);
+  --color-tint: var(--tint);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  /* Systemschrift: auf Apple-Geraeten SF, auf Windows Segoe UI. Die
+     arabischen Namen am Ende greifen nur, wenn arabische Zeichen
+     vorkommen. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+    'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue',
+    Arial, 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', 'Segoe UI Historic',
+    Tahoma, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+/* Ecken, Schriftgewichte und Schatten (Apple-Look, E113). Eine Leiter statt
+   loser Werte: Kachel 10, Feld und Knopf 13, Gruppe 18, Karte 20, Blatt 26.
+   Verschachtelte Flaechen sind konzentrisch: innen = aussen minus Abstand
+   (Karte 20 mit 10 px Rand um eine Kachel ergibt 10). Die Kurve selbst ist
+   eine Superellipse wie bei iOS (design/apple.css). Die Werte stehen in px,
+   damit sie nicht mit der Grundschrift mitwachsen. Gewichte: iOS arbeitet mit
+   Regular, Medium und Semibold, nie mit Black. Darum liegen bold und
+   semibold gleich auf 600 und black und extrabold auf 700; die Hierarchie
+   kommt aus Groesse und Farbe (ink, muted), nicht aus Schwere. */
+@theme {
+  --radius-lg: 10px;
+  --radius-xl: 13px;
+  --radius-2xl: 18px;
+  --radius-3xl: 26px;
+  --radius-karte: 20px;
+  --radius-knopf: 13px;
+  --radius-kachel: 10px;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+  --shadow-karte: 0 1px 0 0 var(--glanz) inset, 0 1px 2px 0 var(--schatten-fein);
+  --shadow-dialog: 0 24px 64px -20px var(--schatten), 0 0 0 0.5px var(--line);
+}
+
+/* Alle Farben stehen hier und nur hier. Apple-Systemfarben, hell und
+   dunkel, in "gruppierter" Ordnung: grauer Grund (--paper), weisse Karten
+   (--surface), eine Stufe darueber --raised. Nachgerechnet (WCAG,
+   relative Leuchtdichte), jeder Text mindestens 4,5:1 auf seinem Grund:
+     Text (ink) auf Grund 18,8:1, Nebentext (muted) auf Grund 5,4:1, auf
+     Karte 6,0:1, auf --raised 4,9:1, auf Feldflaeche 4,7:1.
+     Weiss auf Hauptknopf (--accent) 4,7:1; Akzentschrift (--accent-text)
+     auf Grund, Karte und Toenung 4,7 bis 6,0:1.
+   Das Original-Systemblau #007AFF erreicht mit Weiss nur 4,0:1 und
+   verfehlt AA. Darum #0071E3 fuer Flaechen und Symbole und das dunklere
+   --accent-text fuer Schrift.
+   Farbrollen: Blau (--accent) fuer die Hauptaktion und den gewaehlten
+   Zustand, Rot (--danger) fuer Fehler und "hier ist es", Gruen (--ok) fuer
+   erledigt, Orange (--warn) fuer Warnungen. Tuer-Orange und Fenster-Blau
+   gibt es nur im Plan. */
+:root {
+  --paper: #f2f2f7;
+  --surface: #ffffff;
+  --raised: #e8e8ed;
+  --ink: #000000;
+  --muted: #636366;
+  /* Trenner (iOS: Separator). Durchscheinend, damit er auf Weiss und auf
+     Grau gleich fein wirkt. */
+  --line: rgba(60, 60, 67, 0.26);
+  --accent: #0071e3;
+  --accent-ink: #ffffff;
+  --accent-text: #005bb8;
+  --zebra: rgba(0, 0, 0, 0.035);
+  --danger: #c9111e;
+  --warn: #a14a00;
+  --ok: #1b7332;
+  /* Fuellstand (0033): gruen leer, gelb-orange halb, rot voll; dazwischen
+     mischt color-mix (lib/fuellstand.ts). Gegen die Balkenrinne (--raised)
+     mindestens 3:1; die Prozentzahl steht in Tinte daneben, nie auf der
+     Farbe. Rot ist hier Produktwunsch und bleibt eine eigene Variable,
+     nicht --danger. */
+  --fuell-leer: #2e8552;
+  --fuell-mitte: #ad6f05;
+  --fuell-voll: #c8372b;
+  --glanz: rgba(255, 255, 255, 0);
+  --schatten: rgba(0, 0, 0, 0.2);
+  --schatten-fein: rgba(0, 0, 0, 0.05);
+  /* Skelett-Karten beim Laden. */
+  --skelett: #e5e5ea;
+
+  /* Abgeleitete Werte. Sie rechnen aus den Grundfarben oben, darum
+     folgen alle weiteren Designs (themen.css) ohne eigene Zeile. Die
+     Staerken sind Variablen, weil dunkel sie anders braucht. */
+  --st-feld: 6%;
+  --st-tint: 10%;
+  /* Graue Fuellflaeche von Eingabefeldern, Symbolknoepfen, Umschaltern. */
+  --feld: color-mix(in srgb, var(--ink) var(--st-feld), transparent);
+  /* Getoente Flaeche in Akzentfarbe (zweite Knopfstufe, Auswahl). */
+  --tint: color-mix(in srgb, var(--accent) var(--st-tint), transparent);
+  /* Griff am Blatt, Schalter aus. */
+  --griff: color-mix(in srgb, var(--ink) 22%, transparent);
+  --schalter-an: var(--accent);
+  --schalter-aus: color-mix(in srgb, var(--ink) 22%, transparent);
+  /* Halbdurchsichtige Flaeche fuer Blaetter. */
+  --glas-blatt: color-mix(in srgb, var(--surface) 84%, transparent);
+  --seitenleiste: color-mix(in srgb, var(--raised) 55%, var(--paper));
+  --schleier: rgba(0, 0, 0, 0.36);
+
+  /* Bewegung: ruhige Kurve fuer alles Kurze, Federn (linear()) fuer
+     Blaetter und Schalter. Wer linear() nicht kennt, bekommt die Kurve.
+     Ueber die Stufen ruhig, normal, voll entscheidet src/design. */
+  --kurve: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --feder-blatt: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --feder-pop: cubic-bezier(0.2, 0.8, 0.2, 1.05);
+  --feder-schalter: cubic-bezier(0.3, 0.9, 0.3, 1.1);
+
+  /* Abstaende im 4-px-Raster. */
+  --abstand-1: 4px;
+  --abstand-2: 8px;
+  --abstand-3: 12px;
+  --abstand-4: 16px;
+  --abstand-5: 20px;
+  --abstand-6: 24px;
+  --abstand-8: 32px;
+  --abstand-10: 40px;
+  --abstand-12: 48px;
+  /* Kleinste Tippflaeche. */
+  --tippflaeche: 44px;
+
+  /* Grundriss (2D, spaeter auch 3D). Boden warm und mittelhell, Waende
+     deutlich dunkler: Wand zu Boden etwa 9:1, mindestens 3:1 verlangt.
+     Tuer und Fenster sind feste Werte: Tuer immer orange, Fenster immer
+     blau. Sie sind nicht waehlbar und kommen sonst nirgends als Schmuck
+     vor. */
+  --plan-boden: #e6dccb;
+  --plan-boden-draussen: #d9e2cf;
+  --plan-wand: #3a3a3a;
+  --plan-wand-3d: #e1dace;
+  --plan-strom: #a16207;
+  --plan-steckdose: #dc2626;
+  --plan-schalter: #9a9284;
+  --plan-tuer: #e0700f;
+  --plan-fenster: #2b78c9;
+  --plan-objekt: #cbbfa9;
+  --plan-objekt-rand: #6b6253;
+  --plan-fach: #b8ab93;
+  --plan-kiste-rand: var(--ink);
+  --plan-hervor: var(--danger);
+  --plan-auswahl: #7a3fb0;
+  --plan-warnung: var(--warn);
+  --plan-linie: #8a8171;
+  --plan-grund: #dcdce1;
+  /* 3D (E64): Materialtoene wie in echt. Waende warmweiss statt grell,
+     Wandoberkante hellgrau statt schwarz, Tueren weiss mit etwas
+     dunklerer Zarge, Boden Eiche, Kueche Eiche mit Anthrazit. */
+  --plan3d-wandkopf: #cfc9bf;
+  --plan3d-wandkante: #a9a296;
+  --plan3d-tuer: #f4f2ed;
+  --plan3d-zarge: #d6d0c5;
+  --plan3d-rahmen: #eeece8;
+  --plan3d-boden: #bb9670;
+  --plan3d-boden-draussen: #b7b3aa;
+  --plan3d-holz: #b98c5a;
+  --plan3d-holz-dunkel: #5c4430;
+  --plan3d-stoff: #7f858c;
+  --plan3d-waesche: #f1eee7;
+  --plan3d-keramik: #f6f6f3;
+  --plan3d-metall: #9aa0a6;
+  --plan3d-schwarz: #26272a;
+  --plan3d-front: #d4b48a;
+  --plan3d-platte: #4a4a4c;
+  --plan3d-weiss: #eeede9;
+  --plan3d-gruen: #56793f;
+  --plan3d-topf: #b0643c;
+  --plan3d-teppich: #a48a73;
+  --plan3d-glas: #9fc3d9;
+  --plan3d-schalter: #f6f4ef;
+  --plan3d-spiegel: #c3d0d6;
+  /* E82: Klinken silbern, Wasser, Bildschirm, Aussenwelt, Pappe, Leinen,
+     Spielzeug in gedaempften Farben (Holzspielzeug, nicht grell). */
+  --plan3d-griff: #c9ced4;
+  --plan3d-wasser: #9fd3ee;
+  --plan3d-bildschirm: #14161a;
+  --plan3d-rasen: #7f9a5c;
+  --plan3d-weg: #b9b2a4;
+  --plan3d-baum: #4f7340;
+  --plan3d-stamm: #6b5340;
+  --plan3d-hecke: #5d7f47;
+  --plan3d-himmel-oben: #9cc3e4;
+  --plan3d-himmel-unten: #e4ecef;
+  --plan3d-fassade: #e9e4da;
+  --plan3d-pappe: #c49a6c;
+  --plan3d-leinen: #e2dccf;
+  --plan3d-spiel-rot: #d0573f;
+  --plan3d-spiel-blau: #4f7fb8;
+  --plan3d-spiel-gelb: #e3b341;
+  --plan3d-spiel-gruen: #6aa060;
+  color-scheme: light;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --feder-blatt: linear(0, 0.032, 0.109, 0.211, 0.323, 0.435, 0.54, 0.634, 0.716, 0.786, 0.843, 0.889, 0.925, 0.952, 0.973, 0.987, 0.997, 1.004, 1);
+    --feder-pop: linear(0, 0.054, 0.18, 0.339, 0.5, 0.648, 0.772, 0.871, 0.943, 0.993, 1.023, 1.04, 1.046, 1.045, 1.04, 1.033, 1);
+    --feder-schalter: linear(0, 0.055, 0.182, 0.336, 0.491, 0.629, 0.745, 0.836, 0.904, 0.952, 0.984, 1.004, 1.015, 1.019, 1);
+  }
+}
+
+.dark {
+  /* iOS dunkel: echtes Schwarz als Grund, Karten #1C1C1E, erhoeht #2C2C2E.
+     Text auf Grund 21:1, Nebentext 9,5:1, auf Karte 7,7:1, auf --raised
+     6,3:1. Hauptknopf: dunkle Schrift auf hellem Blau (8,0:1), denn Weiss
+     auf #0A84FF waere nur 3,7:1. */
+  --paper: #000000;
+  --surface: #1c1c1e;
+  --raised: #2c2c2e;
+  --ink: #ffffff;
+  --muted: #aeaeb5;
+  --line: rgba(84, 84, 88, 0.65);
+  --accent: #4da3ff;
+  --accent-ink: #000000;
+  --accent-text: #6cb4ff;
+  --zebra: rgba(255, 255, 255, 0.04);
+  --danger: #ff6961;
+  --warn: #ffb340;
+  --ok: #30d158;
+  --fuell-leer: #5cc489;
+  --fuell-mitte: #e7b547;
+  --fuell-voll: #f07463;
+  --glanz: rgba(255, 255, 255, 0.05);
+  --schatten: rgba(0, 0, 0, 0.6);
+  --schatten-fein: rgba(0, 0, 0, 0.3);
+  --skelett: #2c2c2e;
+  --st-feld: 14%;
+  --st-tint: 16%;
+  --schleier: rgba(0, 0, 0, 0.6);
+
+  /* Im Dunklen kehrt sich Boden gegen Wand um: dunkler Boden, helle
+     Wand (etwa 6:1). Tuer und Fenster bleiben orange und blau, nur
+     etwas heller, damit sie auf dem dunklen Boden leuchten. */
+  --plan-boden: #38383a;
+  --plan-boden-draussen: #2f372b;
+  --plan-wand: #cfcfcf;
+  --plan-wand-3d: #b9b6b0;
+  --plan-strom: #fbbf24;
+  --plan-steckdose: #f87171;
+  --plan-schalter: #8a8478;
+  --plan-tuer: #f28c2e;
+  --plan-fenster: #5ea4ee;
+  --plan-objekt: #5a5243;
+  --plan-objekt-rand: #a89f8c;
+  --plan-fach: #6d6452;
+  --plan-kiste-rand: var(--ink);
+  --plan-hervor: var(--danger);
+  --plan-auswahl: #b98be0;
+  --plan-warnung: var(--warn);
+  --plan-linie: #6f6858;
+  --plan-grund: #0c0c0e;
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Grundgroesse. Tailwind rechnet in rem, darum zieht dieser eine Wert die
+   gesamte Schrift mit. 106,25 % sind 17 px, die Fliesstextgroesse von iOS
+   (Body). Als Prozent, nicht als px, damit die Schriftgroesse des Browsers
+   weiter mitwirkt. Stufen daraus: Caption 12 (text-xs), Footnote 13,
+   Subhead 15 (text-sm), Body 17 (text-base), Title 22 (text-xl),
+   Large Title 34 (t-gross). */
+html {
+  font-size: 106.25%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-synthesis-weight: none;
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: -0.011em;
+  /* Zahlen stehen untereinander (Mengen, Nummern, Zeiten). */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+/* Fokus fuer alles, was sonst keinen eigenen Ring hat. :where hat keine
+   Spezifitaet, jede Klasse mit eigenem Fokus gewinnt. */
+:where(a, button, input, select, textarea, summary, [role='button'], [role='switch'], [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Kein Doppeltipp-Zoom auf Bedienelementen. */
+:where(a, button, input, select, textarea, summary, label, [role='button'], [role='switch']) {
+  touch-action: manipulation;
+}
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+/* Symbole: einheitliche Strichstaerke (lucide). Nur die Standardstaerke 2
+   wird leichter; wer eine eigene Staerke angibt (Haken mit 3) behaelt sie,
+   und Tailwind-Klassen wie stroke-[2.4] gewinnen, weil base vor utilities
+   kommt. */
+@layer base {
+  svg.lucide[stroke-width='2'] {
+    stroke-width: 1.85;
+  }
+}
+
+/* Regler fuer den Fuellstand: Farbe der Spur und des Knopfs. */
+.fuell-regler {
+  accent-color: var(--ink);
+}
+
+/* Namen von Zimmern, Personen und Kisten. Eine Stelle, damit sie ueberall
+   gleich gross sind. */
+.t-name {
+  font-size: 1rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+.t-name-lg {
+  font-size: 1.3rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.026em;
+}
+.t-sub {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  letter-spacing: -0.008em;
+  color: var(--muted);
+}
+/* Large Title: der grosse Seitentitel unter der Kopfzeile (iOS 34). */
+.t-gross {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+/* Seriennummern bleiben in jeder Sprache gleich und immer von links nach
+   rechts. Ohne isolate wuerde W-3-007 im arabischen Satz zerfallen, weil
+   der Bindestrich als neutrales Zeichen die Richtung des Umfeldes
+   uebernimmt und die Bloecke umsortiert werden. */
+.t-serial {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Arabisch hat hohe Ober- und tiefe Unterlaengen und verbundene Buchstaben.
+   Darum mehr Zeilenhoehe und nie Buchstabenabstand: jeder Abstand zwischen
+   den Buchstaben zerreisst die Verbindungen. Nummern (t-serial) bleiben,
+   wie sie sind. */
+html[lang='ar'] body {
+  line-height: 1.7;
+}
+html[lang='ar'] .t-name,
+html[lang='ar'] .t-name-lg {
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+html[lang='ar'] .t-sub {
+  line-height: 1.7;
+}
+html[lang='ar'] :where(.tracking-tight, .tracking-wide, .tracking-wider, .tracking-widest) {
+  letter-spacing: 0;
+}
+
+/* Skelett beim Laden: ruhige Flaechen in der Form dessen, was kommt. Ob
+   und wie sie atmen, entscheidet die Designschicht (oberflaeche.css). */
+.skelett {
+  display: block;
+  border-radius: 8px;
+  background: var(--skelett);
+}
+
+/* ------------------------------------------------- Rechts nach links */
+
+/* Pfeile und andere Zeichen, die eine Richtung meinen, werden gespiegelt.
+   Ein Zurueck-Pfeil zeigt im Arabischen nach rechts. */
+[dir='rtl'] .spiegeln {
+  transform: scaleX(-1);
+}
+
+/* Der Farbbalken einer Kiste sitzt am Anfang der Zeile, nicht fest links. */
+[dir='rtl'] .zeile-balken {
+  order: 2;
+}
+
+/* Zahlen in Fliesstext (Uhrzeiten, Mengen, Prozente) bleiben lesbar. */
+.zahl {
+  unicode-bidi: isolate;
+}
+
+/* Abwechselnde Zeilenfarbe. Bei langen Listen ist das der Unterschied
+   zwischen lesbar und nicht lesbar.
+
+   Wichtig: der Wechsel bleibt AUCH dann erhalten, wenn eine Zeile eine
+   eigene Farbe bekommen hat. Die eigene Farbe liegt als Hintergrundfarbe
+   darunter, der Zebrastreifen als hauchduenner Film darueber. Wer eine
+   Zeile faerbt, verliert darum nie die Spur beim Lesen. */
+.zebra > * {
+  background-color: var(--mark, transparent);
+}
+.zebra > *:nth-child(even) {
+  background-image: linear-gradient(var(--zebra), var(--zebra));
+}
+
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+}
+/* Die Tab-Leiste rueckt naeher an den Home-Strich wie bei iOS (49 + 34 pt),
+   statt unter den Woertern noch einen leeren Streifen zu lassen (E113). */
+.tab-leiste.safe-bottom {
+  padding-bottom: max(0.375rem, calc(env(safe-area-inset-bottom, 0px) - 0.625rem));
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+input[type='color'] {
+  padding: 0;
+  border: none;
+  background: none;
+}
+input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type='color']::-webkit-color-swatch {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+input[type='color'] {
+  cursor: pointer;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--griff);
+  border-radius: 999px;
+}
+
+@keyframes cratewalk-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-in {
+  animation: cratewalk-in 0.22s var(--kurve) both;
+}
+
+@keyframes cratewalk-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.animate-pulse-soft {
+  animation: cratewalk-pulse 1.4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------- Drucken */
+@media print {
+  /* Absichtlich ohne size. Das Papierformat setzt allein die
+     Etikettenseite zur Laufzeit, sonst gaebe es zwei Regeln, die sich
+     widersprechen, und A3 wuerde je nach Reihenfolge wieder zu A4. */
+  @page {
+    margin: 8mm;
+  }
+  /* Browser werfen Hintergrundfarben beim Drucken ab Werk weg. Damit
+     verschwaende der Zebrastreifen und jede Zeilenfarbe genau dort, wo
+     eine lange Liste sie am noetigsten braucht: auf dem Blatt. */
+  .zebra > *,
+  .ausgabe-blatt,
+  .ausgabe-blatt * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .label-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+.print-only {
+  display: none;
+}
+
+/* Menue "Mehr" in der Kopfzeile am Handy (E76): jeder Knopf als eigene
+   weisse Zeile auf grauem Blatt, links das Zeichen, daneben sein Name aus
+   aria-label. Knoepfe mit sichtbarem Text zeigen ihren Text, nicht
+   zweimal. */
+.kopf-menue > :not(.kopf-griff),
+.kopf-menue > a > * {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+/* Griff oben am Blatt (iOS: Grabber). */
+.kopf-griff {
+  display: block;
+  width: 2.25rem;
+  height: 0.3rem;
+  margin: 0.15rem auto 0.5rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--griff);
+}
+.kopf-menue .knopf {
+  width: 100%;
+  height: auto;
+  min-height: 3.25rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--accent);
+}
+.kopf-menue .knopf.text-danger {
+  color: var(--danger);
+}
+.kopf-menue .knopf:not(:has(> :not(svg)))[aria-label]::after {
+  content: attr(aria-label);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: start;
+}
+.kopf-menue .knopf span.hidden {
+  display: inline;
+}
+
+/* Arabische Schrift ist verbunden: Sperrung (letter-spacing) reisst die
+   Buchstaben auseinander, Grossbuchstaben gibt es nicht. Darum im
+   Arabischen ueberall ohne (E76). */
+[dir='rtl'] *,
+[lang='ar'] * {
+  letter-spacing: normal !important;
+}
+
+/* 3D und Begehen (E81): langes Druecken auf Bild, Knoepfe oder Knueppel
+   markiert keinen Text, zeigt kein Kopieren-Menue und kein graues
+   Aufleuchten. Am iPhone war beim Gehen sonst die ganze Seite markiert. */
+.plan3d-flaeche,
+.plan3d-flaeche * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.plan3d-flaeche input,
+.plan3d-flaeche textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}

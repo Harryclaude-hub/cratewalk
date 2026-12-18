@@ -1,0 +1,267 @@
+/* =====================================================================
+ * Cratewalk Buehne
+ *
+ * Reine Optik. Diese Datei darf komplett geloescht werden, danach sieht
+ * die Startseite nackt aus und funktioniert unveraendert weiter.
+ * Hier steht keine Berechnung, keine Abfrage, keine Reihenfolge.
+ *
+ * Ruhiger warmer Grund, dazu gezeichnete Umzugskisten. Kein Raster, kein
+ * Neon. Der Grund ist fest im Fenster verankert, darum steht er still,
+ * waehrend der Vordergrund darueber wandert.
+ *
+ * Bewegung haengt an data-motion auf dem html-Element:
+ *   ruhig   nichts bewegt sich
+ *   normal  Grund steht fest, Ebenen gehen unterschiedlich weit mit
+ *   voll    zusaetzlich langsames Schweben
+ * Ohne das Attribut gilt normal.
+ *
+ * --sy ist die Scrollhoehe in Pixeln, gesetzt von Buehne.tsx. Fehlt sie,
+ * rechnet alles mit 0 und die Seite steht einfach still.
+ * ===================================================================== */
+
+:root {
+  --sy: 0;
+
+  /* Grund */
+  --buehne-warm: rgba(196, 160, 106, 0.16);
+  --buehne-kuehl: rgba(120, 146, 160, 0.12);
+  --buehne-tief: #e9e3d6;
+
+  /* Kisten */
+  --kiste-schatten: rgba(61, 52, 38, 0.1);
+  --karton: #cfa572;
+  --karton-hell: #dcb684;
+  --karton-klappe: #dbb686;
+  --karton-klappe-2: #c69a66;
+  --karton-schatten: #b98e5b;
+  --karton-band: #eddcc1;
+  --karton-schlitz: #9d7547;
+  --plastik: #7f9fb0;
+  --plastik-rand: #94b3c2;
+  --plastik-rippe: #6d8d9e;
+  --plastik-griff: #5e7e8f;
+  --kiste-deckung: 0.72;
+}
+
+.dark {
+  --buehne-warm: rgba(180, 138, 84, 0.16);
+  --buehne-kuehl: rgba(96, 124, 140, 0.14);
+  --buehne-tief: #0f0d09;
+
+  --kiste-schatten: rgba(0, 0, 0, 0.3);
+  --karton: #8a6a45;
+  --karton-hell: #9a7850;
+  --karton-klappe: #97744c;
+  --karton-klappe-2: #7e603e;
+  --karton-schatten: #6f5537;
+  --karton-band: #b49a74;
+  --karton-schlitz: #5b452c;
+  --plastik: #4e6775;
+  --plastik-rand: #5d7a8a;
+  --plastik-rippe: #445b67;
+  --plastik-griff: #3b505b;
+  --kiste-deckung: 0.5;
+}
+
+/* ------------------------------------------------------------- Grundlage */
+
+.buehne {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  /* Weicher warmer Verlauf. Kein Raster, keine harten Kanten. */
+  background:
+    radial-gradient(90% 60% at 18% 0%, var(--buehne-warm) 0%, transparent 62%),
+    radial-gradient(80% 55% at 88% 22%, var(--buehne-kuehl) 0%, transparent 60%),
+    linear-gradient(180deg, var(--paper) 0%, var(--buehne-tief) 100%);
+}
+
+/* Ganz schwacher Abdunkler an den Raendern, damit die Mitte ruhiger wirkt. */
+.buehne-rand {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, var(--schatten) 140%);
+  opacity: 0.35;
+}
+
+/* ---------------------------------------------------------------- Kisten */
+
+.buehne-kiste {
+  position: absolute;
+  opacity: var(--kiste-deckung);
+  will-change: transform;
+}
+
+.buehne-kiste svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 18px 22px var(--schatten));
+}
+
+.buehne-kiste-1 {
+  top: 12%;
+  inset-inline-start: 4%;
+  width: 13rem;
+  transform: translate3d(0, calc(var(--sy) * -0.16px), 0) rotate(-5deg);
+}
+
+.buehne-kiste-2 {
+  top: 46%;
+  inset-inline-end: 5%;
+  width: 15rem;
+  transform: translate3d(0, calc(var(--sy) * -0.28px), 0) rotate(4deg);
+}
+
+.buehne-kiste-3 {
+  bottom: 6%;
+  inset-inline-start: 22%;
+  width: 11rem;
+  transform: translate3d(0, calc(var(--sy) * -0.1px), 0) rotate(8deg);
+}
+
+@media (max-width: 640px) {
+  /* Auf dem Handy nur eine Kiste. Mehr wird unruhig und kostet Rechenzeit. */
+  .buehne-kiste-2,
+  .buehne-kiste-3 {
+    display: none;
+  }
+  .buehne-kiste-1 {
+    /* Untere Ecke, halb aus dem Bild. Dort steht kein Text, die Kiste
+       stoert also nichts und ist trotzdem deutlich zu sehen. */
+    top: auto;
+    bottom: -2.5rem;
+    inset-inline-start: auto;
+    inset-inline-end: -3rem;
+    width: 13rem;
+  }
+}
+
+/* ------------------------------------------------------- Stufe: ruhig */
+
+[data-motion='ruhig'] .buehne-kiste {
+  transform: none;
+  will-change: auto;
+  animation: none !important;
+}
+
+[data-motion='ruhig'] .kn-glanz::after {
+  display: none;
+}
+
+/* -------------------------------------------------------- Stufe: voll */
+
+@keyframes buehne-schweben {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+[data-motion='voll'] .buehne-kiste-1 {
+  animation: buehne-schweben 13s ease-in-out infinite;
+}
+[data-motion='voll'] .buehne-kiste-2 {
+  animation: buehne-schweben 16s ease-in-out infinite 2s;
+}
+[data-motion='voll'] .buehne-kiste-3 {
+  animation: buehne-schweben 11s ease-in-out infinite 1s;
+}
+
+/* Wer im Betriebssystem weniger Bewegung eingestellt hat, bekommt sie
+   nicht, egal welche Stufe gewaehlt ist. */
+@media (prefers-reduced-motion: reduce) {
+  .buehne-kiste {
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+ * Knoepfe mit Glanz
+ * Nur Optik. Die Klasse kann von jedem Knopf weggenommen werden, ohne
+ * dass sich am Verhalten etwas aendert.
+ * ===================================================================== */
+
+.kn-glanz {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 1px 0 0 var(--glanz) inset,
+    0 10px 24px -14px var(--schatten);
+}
+
+.kn-glanz::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 32%, var(--glanz) 48%, transparent 64%);
+  translate: -120% 0;
+  transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kn-glanz:hover::after,
+.kn-glanz:focus-visible::after {
+  translate: 120% 0;
+}
+
+/* Grosser Handlungsknopf auf der Startseite. */
+.kn-gross {
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  padding-inline: 2rem;
+  height: 3.75rem;
+}
+
+.kn-pfeil svg:last-child {
+  transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kn-pfeil:hover svg:last-child {
+  translate: 4px 0;
+}
+/* Im arabischen Satz zeigt der Pfeil nach links, also wandert er auch
+   dorthin. */
+[dir='rtl'] .kn-pfeil:hover svg:last-child {
+  translate: -4px 0;
+}
+[data-motion='ruhig'] .kn-pfeil svg:last-child {
+  transition: none;
+}
+
+/* =====================================================================
+ * Karten auf der Startseite
+ * ===================================================================== */
+
+.karte-glas {
+  background: var(--glas);
+  backdrop-filter: blur(16px) saturate(1.06);
+  -webkit-backdrop-filter: blur(16px) saturate(1.06);
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 44px -30px var(--schatten);
+}
+
+:root {
+  --glas: color-mix(in srgb, var(--surface) 84%, transparent);
+  --glas-stark: color-mix(in srgb, var(--surface) 96%, transparent);
+  --band: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+
+.karte-glas-stark {
+  background: var(--glas-stark);
+}
+
+/* Trennband zwischen den Abschnitten, damit die Buehne nicht durchgehend
+   durchscheint und der Text seine Ruhe bekommt. */
+.band {
+  background: var(--band);
+  border-block: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}

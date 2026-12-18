@@ -1,0 +1,174 @@
+/* =====================================================================
+ * Cratewalk: Oberflaeche (Druecken, Hover, Uebergaenge)
+ *
+ * Reine Optik. Diese Datei darf weg: dann werden Knoepfe beim Druecken
+ * nicht dunkler und kleiner, Tabellenzeilen zeigen kein Schweben, Skelette
+ * atmen nicht, und alles funktioniert unveraendert. Milchglas,
+ * Blaetter und Schalter stehen in apple.css. Eingebunden ohne festen Import ueber
+ * import.meta.glob in src/main.tsx.
+ *
+ * Bewegung haengt an data-motion auf dem html-Element:
+ *   ruhig   nichts bewegt sich (auch die kurzen Einblendungen nicht)
+ *   normal  Knoepfe geben beim Druecken nach (kleiner), Skelette atmen,
+ *           Fotos zoomen sacht
+ *   voll    dazu schwebende Zeichnungen
+ * Wer im Betriebssystem weniger Bewegung eingestellt hat, bekommt keine.
+ * Farben nur ueber die Variablen aus src/index.css.
+ * ===================================================================== */
+
+/* ------------------------------------------------------- Hover (Farbe)
+ * Kein Bewegen, nur eine Toenung. Gilt darum in jeder Stufe, aber nur
+ * dort, wo es einen echten Zeiger gibt. */
+@media (hover: hover) and (pointer: fine) {
+  html .tabelle-zeile:hover > td {
+    background-color: color-mix(in srgb, var(--ink) 5%, transparent);
+  }
+  html .tabelle-zeile[data-gewaehlt]:hover > td {
+    background-color: color-mix(in srgb, var(--ink) 11%, transparent);
+  }
+}
+
+/* ------------------------------------------ Knoepfe (Druecken, Farbe)
+ * Sofort beim Aufsetzen des Fingers (:active), nicht erst beim Loslassen:
+ * der Knopf wird dunkler. Das ist Farbe, darum in jeder Stufe. */
+html .knopf:not(:disabled):active {
+  filter: brightness(0.9);
+}
+
+/* ------------------------------------------------ Knoepfe (Bewegung)
+ * Dazu gibt der Knopf etwas nach (Skalierung 0,97), kurz und
+ * unterbrechbar: Loslassen mitten in der Bewegung faehrt von der
+ * aktuellen Stellung zurueck. Kein Heben beim Zeigen. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='normal'] .knopf,
+  html[data-motion='voll'] .knopf {
+    transition-property: color, background-color, border-color, box-shadow, filter, transform;
+    transition-duration: 140ms;
+    transition-timing-function: var(--kurve);
+  }
+  html[data-motion='normal'] .knopf:not(:disabled):active,
+  html[data-motion='voll'] .knopf:not(:disabled):active {
+    transform: scale(0.97);
+  }
+
+  /* Fotos in der Reihe der Kistenseite: sachtes Heranholen beim Zeigen. */
+  html[data-motion='normal'] .foto-reihe img,
+  html[data-motion='voll'] .foto-reihe img {
+    transition: transform 260ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html[data-motion='normal'] .foto-reihe img:hover,
+    html[data-motion='voll'] .foto-reihe img:hover {
+      transform: scale(1.04);
+    }
+  }
+
+  /* Skelett baut sich zusammen (E113): erst nach 120 ms sichtbar (schnelle
+   * Antworten flackern so nicht), dann kommt Zeile um Zeile von unten, die
+   * Balken wachsen von der Anfangskante, danach laeuft ein Glanz darueber. */
+  html[data-motion='normal'] .skelett-flaeche,
+  html[data-motion='voll'] .skelett-flaeche {
+    animation: skelett-ein 160ms linear 120ms backwards;
+  }
+  html[data-motion='normal'] .skelett-zeile,
+  html[data-motion='voll'] .skelett-zeile {
+    animation: skelett-zeile 380ms var(--feder-pop) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 70ms);
+  }
+  html[data-motion='normal'] .skelett,
+  html[data-motion='voll'] .skelett {
+    transform-origin: 0 50%;
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--surface) 55%, transparent) 50%,
+      transparent 70%
+    );
+    background-size: 220% 100%;
+    background-repeat: no-repeat;
+    animation:
+      skelett-bau 420ms var(--feder-pop) backwards,
+      skelett-glanz 1.5s ease-in-out infinite;
+    animation-delay:
+      calc(180ms + var(--i, 0) * 70ms + var(--j, 0) * 55ms),
+      calc(700ms + var(--i, 0) * 70ms);
+  }
+  [dir='rtl'] .skelett {
+    transform-origin: 100% 50%;
+  }
+
+  /* Die Zeichnung im leeren Zustand schwebt nur bei voll. */
+  html[data-motion='voll'] .leer-bild {
+    animation: cratewalk-schweben 5.5s ease-in-out infinite;
+  }
+}
+
+@keyframes skelett-ein {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skelett-zeile {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes skelett-bau {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes skelett-glanz {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+@keyframes cratewalk-schweben {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* ----------------------------------------------------- Ruhig heisst ruhig
+ * Auch die kurzen Einblendungen aus index.css bleiben stehen. */
+html[data-motion='ruhig'] .animate-in {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html .animate-in,
+  html .skelett,
+  html .skelett-zeile,
+  html .skelett-flaeche,
+  html .leer-bild {
+    animation: none !important;
+  }
+  html .knopf,
+  html .foto-reihe img {
+    transform: none !important;
+  }
+}
+
+/* ---------------------------------------------------------- Feinschliff */
+
+/* Weiche Fokusringe statt harter Kanten, in jeder Stufe. */
+html .knopf:focus-visible {
+  outline-offset: 3px;
+}

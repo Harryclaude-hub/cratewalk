@@ -1,0 +1,1160 @@
+{
+ "profiles": {
+  "id": {
+   "type": "uuid",
+   "unique": true
+  },
+  "display_name": {
+   "type": "text"
+  },
+  "email": {
+   "type": "text"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "updated_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "avatar_path": {
+   "type": "text"
+  }
+ },
+ "projects": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "name": {
+   "type": "text"
+  },
+  "note": {
+   "type": "text"
+  },
+  "from_address": {
+   "type": "text"
+  },
+  "to_address": {
+   "type": "text"
+  },
+  "move_date": {
+   "type": "date"
+  },
+  "owner_id": {
+   "type": "uuid"
+  },
+  "archived": {
+   "type": "boolean",
+   "value": false
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "updated_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "bl_projekt_id": {
+   "type": "uuid"
+  },
+  "zustaendig_id": {
+   "type": "uuid"
+  }
+ },
+ "project_members": {
+  "project_id": {
+   "type": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "role": {
+   "type": "public.member_role",
+   "value": "editor"
+  },
+  "last_read_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "tags": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "kind": {
+   "type": "public.tag_kind"
+  },
+  "name": {
+   "type": "text"
+  },
+  "short": {
+   "type": "text"
+  },
+  "color": {
+   "type": "text",
+   "value": "#2563EB"
+  },
+  "note": {
+   "type": "text"
+  },
+  "sort": {
+   "type": "int",
+   "value": 0
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "symbol": {
+   "type": "text"
+  }
+ },
+ "item_counters": {
+  "project_id": {
+   "type": "uuid"
+  },
+  "prefix": {
+   "type": "text"
+  },
+  "last_seq": {
+   "type": "int",
+   "value": 0
+  }
+ },
+ "items": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "kind": {
+   "type": "public.item_kind",
+   "value": "box"
+  },
+  "title": {
+   "type": "text"
+  },
+  "room_id": {
+   "type": "uuid"
+  },
+  "person_id": {
+   "type": "uuid"
+  },
+  "code_source": {
+   "type": "public.tag_kind",
+   "value": "room"
+  },
+  "prefix": {
+   "type": "text"
+  },
+  "size": {
+   "type": "smallint",
+   "value": 5
+  },
+  "seq": {
+   "type": "int"
+  },
+  "code": {
+   "type": "text"
+  },
+  "status": {
+   "type": "public.item_status",
+   "value": "open"
+  },
+  "note": {
+   "type": "text"
+  },
+  "fragile": {
+   "type": "boolean",
+   "value": false
+  },
+  "target_room": {
+   "type": "text"
+  },
+  "arrived_at": {
+   "type": "timestamptz"
+  },
+  "created_by": {
+   "type": "uuid"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "updated_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "hersteller": {
+   "type": "text"
+  },
+  "modell": {
+   "type": "text"
+  },
+  "masse": {
+   "type": "text"
+  },
+  "zerlegt": {
+   "type": "boolean",
+   "value": false
+  },
+  "mark_color": {
+   "type": "text"
+  },
+  "mark_symbol": {
+   "type": "text"
+  },
+  "cover_photo_id": {
+   "type": "uuid"
+  },
+  "eigene_hoehe_cm": {
+   "type": "smallint"
+  },
+  "eigene_groesse_id": {
+   "type": "uuid"
+  },
+  "platz_raum_id": {
+   "type": "uuid"
+  },
+  "platz_x": {
+   "type": "int"
+  },
+  "platz_y": {
+   "type": "int"
+  },
+  "platz_drehung": {
+   "type": "smallint"
+  },
+  "unterlage_art": {
+   "type": "text"
+  },
+  "unterlage_item_id": {
+   "type": "uuid"
+  },
+  "unterlage_objekt_id": {
+   "type": "uuid"
+  },
+  "fach_ebene": {
+   "type": "smallint"
+  },
+  "fach_spalte": {
+   "type": "smallint"
+  },
+  "fuellstand": {
+   "type": "smallint"
+  }
+ },
+ "item_code_history": {
+  "id": {
+   "type": "bigserial",
+   "unique": true,
+   "kind": "seq"
+  },
+  "item_id": {
+   "type": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "code": {
+   "type": "text"
+  },
+  "replaced_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "item_contents": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "item_id": {
+   "type": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "text": {
+   "type": "text"
+  },
+  "qty": {
+   "type": "int",
+   "value": 1
+  },
+  "checked": {
+   "type": "boolean",
+   "value": false
+  },
+  "sort": {
+   "type": "int",
+   "value": 0
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "quelle": {
+   "type": "text",
+   "value": "hand"
+  },
+  "photo_id": {
+   "type": "uuid"
+  },
+  "schicht": {
+   "type": "smallint"
+  },
+  "punkt_x": {
+   "type": "numeric"
+  },
+  "punkt_y": {
+   "type": "numeric"
+  },
+  "bestaetigt": {
+   "type": "boolean"
+  },
+  "box_x0": {
+   "type": "numeric"
+  },
+  "box_y0": {
+   "type": "numeric"
+  },
+  "box_x1": {
+   "type": "numeric"
+  },
+  "box_y1": {
+   "type": "numeric"
+  },
+  "suchwoerter": {
+   "type": "text[]",
+   "value": []
+  },
+  "ausschnitt_pfad": {
+   "type": "text"
+  },
+  "sicherheit": {
+   "type": "numeric"
+  },
+  "such_text": {
+   "type": "text",
+   "value": ""
+  },
+  "geaendert_at": {
+   "type": "timestamptz"
+  },
+  "geaendert_was": {
+   "type": "text"
+  }
+ },
+ "item_photos": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "item_id": {
+   "type": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "path": {
+   "type": "text"
+  },
+  "caption": {
+   "type": "text"
+  },
+  "created_by": {
+   "type": "uuid"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "art": {
+   "type": "text",
+   "value": "foto"
+  },
+  "seite": {
+   "type": "text"
+  },
+  "tag_id": {
+   "type": "uuid"
+  },
+  "schicht": {
+   "type": "smallint"
+  },
+  "aufgenommen_at": {
+   "type": "timestamptz"
+  }
+ },
+ "item_events": {
+  "id": {
+   "type": "bigserial",
+   "unique": true,
+   "kind": "seq"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "item_id": {
+   "type": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "type": {
+   "type": "text"
+  },
+  "data": {
+   "type": "jsonb",
+   "value": []
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "push_subscriptions": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "endpoint": {
+   "type": "text",
+   "unique": true
+  },
+  "p256dh": {
+   "type": "text"
+  },
+  "auth": {
+   "type": "text"
+  },
+  "user_agent": {
+   "type": "text"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "last_seen_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "notification_prefs": {
+  "user_id": {
+   "type": "uuid",
+   "unique": true
+  },
+  "chat": {
+   "type": "boolean",
+   "value": true
+  },
+  "calls": {
+   "type": "boolean",
+   "value": true
+  },
+  "items": {
+   "type": "boolean",
+   "value": true
+  }
+ },
+ "push_log": {
+  "id": {
+   "type": "bigserial",
+   "unique": true,
+   "kind": "seq"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "endpoint": {
+   "type": "text"
+  },
+  "ok": {
+   "type": "boolean"
+  },
+  "status": {
+   "type": "int"
+  },
+  "detail": {
+   "type": "text"
+  },
+  "payload": {
+   "type": "jsonb"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "photo_analyses": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "photo_id": {
+   "type": "uuid"
+  },
+  "sprache": {
+   "type": "text"
+  },
+  "status": {
+   "type": "text",
+   "value": "fertig"
+  },
+  "modell": {
+   "type": "text"
+  },
+  "ergebnis": {
+   "type": "jsonb",
+   "value": []
+  },
+  "fehler": {
+   "type": "text"
+  },
+  "created_by": {
+   "type": "uuid"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "bild_lesen_log": {
+  "id": {
+   "type": "bigserial",
+   "unique": true,
+   "kind": "seq"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "photo_id": {
+   "type": "uuid"
+  },
+  "modell": {
+   "type": "text"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "kisten_groessen": {
+  "stufe": {
+   "type": "smallint",
+   "unique": true
+  },
+  "liter": {
+   "type": "numeric"
+  },
+  "bis_liter": {
+   "type": "numeric"
+  },
+  "laenge_cm": {
+   "type": "smallint"
+  },
+  "breite_cm": {
+   "type": "smallint"
+  },
+  "hoehe_cm": {
+   "type": "smallint"
+  }
+ },
+ "eigene_groessen": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "name": {
+   "type": "text"
+  },
+  "art": {
+   "type": "text",
+   "value": "kiste"
+  },
+  "laenge_cm": {
+   "type": "int"
+  },
+  "breite_cm": {
+   "type": "int"
+  },
+  "hoehe_cm": {
+   "type": "int"
+  },
+  "ausschnitt_breite_cm": {
+   "type": "int"
+  },
+  "ausschnitt_tiefe_cm": {
+   "type": "int"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "updated_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "grundrisse": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "name": {
+   "type": "text"
+  },
+  "sort": {
+   "type": "int",
+   "value": 0
+  },
+  "version": {
+   "type": "int",
+   "value": 0
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "updated_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "linien": {
+   "type": "jsonb",
+   "value": []
+  },
+  "symbole": {
+   "type": "jsonb",
+   "value": []
+  }
+ },
+ "raeume": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "grundriss_id": {
+   "type": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "tag_id": {
+   "type": "uuid"
+  },
+  "name": {
+   "type": "text",
+   "value": ""
+  },
+  "art": {
+   "type": "text",
+   "value": "innen"
+  },
+  "punkte": {
+   "type": "int[]"
+  },
+  "hoehe_cm": {
+   "type": "int",
+   "value": 250
+  },
+  "bodenfarbe": {
+   "type": "text"
+  },
+  "wandfarben": {
+   "type": "text[]"
+  },
+  "sort": {
+   "type": "int",
+   "value": 0
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "updated_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "oeffnungen": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "raum_id": {
+   "type": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "art": {
+   "type": "text"
+  },
+  "kante": {
+   "type": "int"
+  },
+  "abstand_cm": {
+   "type": "int"
+  },
+  "breite_cm": {
+   "type": "int"
+  },
+  "hoehe_cm": {
+   "type": "int"
+  },
+  "bruestung_cm": {
+   "type": "int",
+   "value": 0
+  },
+  "anschlag": {
+   "type": "text",
+   "value": "links"
+  },
+  "aufschlag": {
+   "type": "text",
+   "value": "innen"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "updated_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "objekte": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "raum_id": {
+   "type": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "art": {
+   "type": "text"
+  },
+  "name": {
+   "type": "text",
+   "value": ""
+  },
+  "x": {
+   "type": "int"
+  },
+  "y": {
+   "type": "int"
+  },
+  "breite_cm": {
+   "type": "int"
+  },
+  "tiefe_cm": {
+   "type": "int"
+  },
+  "hoehe_cm": {
+   "type": "int"
+  },
+  "drehung": {
+   "type": "smallint",
+   "value": 0
+  },
+  "form": {
+   "type": "text",
+   "value": "rechteck"
+  },
+  "ausschnitt_breite_cm": {
+   "type": "int"
+  },
+  "ausschnitt_tiefe_cm": {
+   "type": "int"
+  },
+  "ausschnitt_ecke": {
+   "type": "text"
+  },
+  "brett_cm": {
+   "type": "int[]"
+  },
+  "spalten": {
+   "type": "smallint",
+   "value": 1
+  },
+  "farbe": {
+   "type": "text"
+  },
+  "item_id": {
+   "type": "uuid"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "updated_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "boden_cm": {
+   "type": "int",
+   "value": 0
+  },
+  "link": {
+   "type": "text"
+  },
+  "preis_cent": {
+   "type": "int"
+  },
+  "material": {
+   "type": "text"
+  }
+ },
+ "app_admins": {
+  "user_id": {
+   "type": "uuid",
+   "unique": true
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "konto_freigaben": {
+  "user_id": {
+   "type": "uuid",
+   "unique": true
+  },
+  "status": {
+   "type": "text",
+   "value": "wartet"
+  },
+  "geaendert_am": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "geaendert_von": {
+   "type": "uuid"
+  },
+  "start_hash": {
+   "type": "text"
+  }
+ },
+ "lager_kategorien": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "name": {
+   "type": "text"
+  },
+  "zustaendig_id": {
+   "type": "uuid"
+  },
+  "sort": {
+   "type": "int",
+   "value": 0
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "tag_id": {
+   "type": "uuid"
+  }
+ },
+ "bestand": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "kategorie_id": {
+   "type": "uuid"
+  },
+  "name": {
+   "type": "text"
+  },
+  "einheit": {
+   "type": "text",
+   "value": "Stk"
+  },
+  "menge": {
+   "type": "numeric",
+   "value": 0
+  },
+  "mindestmenge": {
+   "type": "numeric",
+   "value": 0
+  },
+  "art": {
+   "type": "text",
+   "value": "verbrauch"
+  },
+  "item_id": {
+   "type": "uuid"
+  },
+  "ort": {
+   "type": "text"
+  },
+  "knapp_seit": {
+   "type": "timestamptz"
+  },
+  "knapp_push_am": {
+   "type": "timestamptz"
+  },
+  "created_by": {
+   "type": "uuid"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "updated_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "bild_pfad": {
+   "type": "text"
+  },
+  "preis_cent": {
+   "type": "integer"
+  }
+ },
+ "ausleihen": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "bestand_id": {
+   "type": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "menge": {
+   "type": "numeric"
+  },
+  "faellig_am": {
+   "type": "timestamptz"
+  },
+  "zurueck_am": {
+   "type": "timestamptz"
+  },
+  "erinnert_am": {
+   "type": "timestamptz"
+  },
+  "eskaliert_am": {
+   "type": "timestamptz"
+  },
+  "notiz": {
+   "type": "text"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "bestand_buchungen": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "bestand_id": {
+   "type": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "art": {
+   "type": "text"
+  },
+  "menge": {
+   "type": "numeric"
+  },
+  "rest": {
+   "type": "numeric"
+  },
+  "notiz": {
+   "type": "text"
+  },
+  "zeit": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "preis_cent": {
+   "type": "integer"
+  },
+  "spende": {
+   "type": "boolean",
+   "value": false
+  }
+ },
+ "lager_zugang": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "rein_am": {
+   "type": "timestamptz",
+   "kind": "now"
+  },
+  "raus_am": {
+   "type": "timestamptz"
+  }
+ },
+ "aktivitaet": {
+  "id": {
+   "type": "bigserial",
+   "unique": true,
+   "kind": "seq"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "art": {
+   "type": "text"
+  },
+  "text": {
+   "type": "text",
+   "value": ""
+  },
+  "zeit": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "bl_projekte": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "name": {
+   "type": "text"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "bl_mitglieder": {
+  "bl_projekt_id": {
+   "type": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "role": {
+   "type": "public.member_role",
+   "value": "editor"
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "kalender_abo": {
+  "user_id": {
+   "type": "uuid",
+   "unique": true
+  },
+  "zeichen": {
+   "type": "text",
+   "unique": true
+  },
+  "created_at": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ },
+ "kasse": {
+  "id": {
+   "type": "uuid",
+   "unique": true,
+   "kind": "uuid"
+  },
+  "project_id": {
+   "type": "uuid"
+  },
+  "user_id": {
+   "type": "uuid"
+  },
+  "betrag_cent": {
+   "type": "integer"
+  },
+  "notiz": {
+   "type": "text"
+  },
+  "zeit": {
+   "type": "timestamptz",
+   "kind": "now"
+  }
+ }
+}
